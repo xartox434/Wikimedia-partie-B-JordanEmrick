@@ -1,0 +1,63 @@
+﻿@model IEnumerable<Models.Media>
+
+@{
+    var currentUser = Models.User.ConnectedUser;
+}
+
+@if (Model.Count() != 0)
+{
+    <!--admin voit tout sinon vidéos partagées ou à l'usager connecte'-->
+    var visibleMedias = currentUser.IsAdmin
+        ? Model
+        : Model.Where(m => m.Shared || m.OwnerId == currentUser.Id);
+
+    foreach (var media in visibleMedias)
+    {
+        var owner = DAL.DB.Users.Get(media.OwnerId);
+        string ownerAvatar = owner != null ? owner.Avatar : "/App_Assets/Users/no_avatar.png";
+        bool isOwner = media.OwnerId == currentUser.Id;
+
+        <div class="mediaLayout">
+            <a href="/Medias/Details/@media.Id" title="Voir les détails de @media.Title" style="text-decoration:none; width:100% !important">
+                <div class="mediaThumbnail"
+                     style="background-image:url('https://img.youtube.com/vi/@media.YoutubeId/mqdefault.jpg'); position: relative;">
+
+                    <img src="@ownerAvatar"
+                         style="position:absolute; top:4px; right:4px; width:32px; height:32px; border-radius:50%; border:2px solid white; object-fit:cover;"
+                         title="@(owner != null ? owner.Name : "Inconnu")" />
+
+                    <!--Pastille de partage visible pour le owner et pour l'admin-->
+                    @if (isOwner || currentUser.IsAdmin)
+                    {
+                        if (media.Shared)
+                        {
+                            <i class="fa fa-share-alt"
+                               style="position:absolute; top:4px; right:40px; color:white; font-size:1.1em; text-shadow: 1px 1px 2px black;"
+                               title="Vidéo partagée"></i>
+                        }
+                        else
+                        {
+                            <i class="fa fa-lock"
+                               style="position:absolute; top:4px; right:40px; color:white; font-size:1.1em; text-shadow: 1px 1px 2px black;"
+                               title="Vidéo non partagée"></i>
+                        }
+                    }
+                </div>
+            </a>
+
+            <div class="ellipsis" style="margin-left: 4px; margin-right: 4px; font-size: 0.8em; font-weight: bold">
+                @media.Title
+            </div>
+            <div style="margin-left: 4px; color: gray; font-size: 0.65em">@media.Category <br /> @Helper.When(media.PublishDate) </div>
+        </div>
+    }
+
+    if (!visibleMedias.Any())
+    {
+        <h3>Aucun résultat</h3>
+    }
+}
+else
+{
+    <h3>Aucun résultat</h3>
+}

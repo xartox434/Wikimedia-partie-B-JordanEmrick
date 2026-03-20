@@ -1,0 +1,46 @@
+﻿@model Models.Media
+
+@if (Model != null)
+{
+    var currentUser = Models.User.ConnectedUser;
+    var owner = DAL.DB.Users.Get(Model.OwnerId);
+    string ownerAvatar = owner != null ? owner.Avatar : "/App_Assets/Users/no_avatar.png";
+    string ownerName = owner != null ? owner.Name : "Inconnu";
+    bool isOwner = Model.OwnerId == currentUser.Id;
+
+    <dl>
+        <dd>
+            @Model.Title
+            @if (isOwner && Model.Shared)
+            {
+                <span style="color: #5a9fd4; font-size: 0.8em; margin-left: 8px;">[Partagé]</span>
+            }
+        </dd>
+        <dd>
+            @Helper.YoutubePlayer(Model.YoutubeId)
+        </dd>
+
+        <dd style="display: flex; align-items: center; gap: 10px; margin-top: 8px; margin-bottom: 8px;">
+            <img src="@ownerAvatar"
+                 style="width:40px; height:40px; border-radius:50%; border:2px solid #ccc; object-fit:cover;"
+                 title="@ownerName" />
+            <span style="font-size: 0.9em; color: gray;">@ownerName</span>
+        </dd>
+
+        <dd class="description">
+            @Model.Description
+        </dd>
+        <dt>
+            Catégorie
+        </dt>
+        <dd>
+            @Model.Category
+        </dd>
+        <dt>
+            Date de publication
+        </dt>
+        <dd>
+            @Helper.When(Model.PublishDate)
+        </dd>
+    </dl>
+}
